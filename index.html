@@ -3,15 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
-  <title>Pricelist & Katalog 2027</title>
-  <!-- Load PDF.js dari CDN Cloudflare -->
+  <title>Pricelist SOG 2027</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background-color: #2c2f33;
@@ -22,7 +17,47 @@
       overflow: hidden;
     }
 
-    /* Header & Toolbar */
+    /* Overlay Formalitas */
+    #gate {
+      position: fixed;
+      inset: 0;
+      background: #1a1c1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    #gate-form {
+      background: #2c2f33;
+      padding: 24px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+    }
+    #gate-pass {
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #1a1c1e;
+      color: #fff;
+      font-size: 14px;
+    }
+    #gate-submit {
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      background: #e63946;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #gate-err { font-size: 12px; color: #ff8a8a; min-height: 16px; }
+
+    /* Toolbar */
     .toolbar {
       background-color: #1a1c1e;
       padding: 10px 14px;
@@ -31,20 +66,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
       z-index: 10;
     }
-    .brand {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f1f1f1;
+    .brand { font-size: 15px; font-weight: 600; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    input[type="text"], input[type="number"] {
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #2c2f33;
+      color: #fff;
+      font-size: 13px;
     }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    #search-input { width: 140px; }
+    #page-num-input { width: 48px; text-align: center; }
     button, .btn-download {
       background-color: #3a3f45;
       color: #ffffff;
@@ -54,40 +89,11 @@
       font-size: 13px;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.2s;
     }
-    button:hover, .btn-download:hover {
-      background-color: #4f565e;
-    }
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .btn-download {
-      background-color: #e63946;
-      font-weight: 600;
-    }
-    .btn-download:hover {
-      background-color: #c92a37;
-    }
-    .page-info {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-    }
-    #page-num-input {
-      width: 48px;
-      padding: 4px;
-      text-align: center;
-      border: 1px solid #555;
-      border-radius: 4px;
-      background: #2c2f33;
-      color: #fff;
-      font-size: 13px;
-    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-download { background-color: #e63946; font-weight: 600; }
 
-    /* Area Tampilan PDF */
+    /* Viewer */
     #viewer-container {
       flex: 1;
       overflow: auto;
@@ -97,119 +103,106 @@
       padding: 16px;
       -webkit-overflow-scrolling: touch;
     }
-    canvas {
-      background-color: #ffffff;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-      max-width: 100%;
-      height: auto;
-    }
-
-    /* Indikator Loading */
+    canvas { background: #fff; max-width: 100%; height: auto; }
     #loading {
       position: fixed;
-      top: 50%;
-      left: 50%;
+      top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       background: rgba(0, 0, 0, 0.85);
       padding: 16px 24px;
       border-radius: 8px;
-      font-size: 14px;
       z-index: 20;
-      text-align: center;
     }
-    .hidden {
-      display: none !important;
-    }
-
-    /* Responsif untuk layar HP */
-    @media (max-width: 600px) {
-      .toolbar {
-        justify-content: center;
-        padding: 8px;
-      }
-      .brand {
-        width: 100%;
-        text-align: center;
-        font-size: 14px;
-      }
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- Toolbar Navigasi -->
-  <div class="toolbar">
-    <div class="brand"> pricelist-2027.pdf </div>
-    <div class="controls">
-      <input type="text" id="search-input" placeholder="Cari part/item..." style="width:140px;padding:6px;border-radius:4px;border:1px solid #555;background:#2c2f33;color:#fff;font-size:13px;">
-<button id="search-btn" type="button">Cari</button>
+  <div id="gate">
+    <form id="gate-form">
+      <div style="font-weight:600;">pricelist-2027.pdf</div>
+      <div style="font-size:12px;color:#c5ccd4;">Masukkan kode akses.</div>
+      <input type="password" id="gate-pass" placeholder="Kode akses" required>
+      <button type="submit" id="gate-submit">Masuk</button>
+      <div id="gate-err"></div>
+    </form>
+  </div>
 
-      <button id="prev-page" title="Halaman Sebelumnya">◀ Prev</button>
-      <div class="page-info">
+  <div class="toolbar">
+    <div class="brand">pricelist-2027.pdf</div>
+    <div class="controls">
+      <input type="text" id="search-input" placeholder="Cari part/item...">
+      <button id="search-btn" type="button">Cari</button>
+      <button id="prev-page" type="button">◀ Prev</button>
+      <div style="display:flex;align-items:center;gap:4px;font-size:13px;">
         <input type="number" id="page-num-input" min="1" value="1">
         <span>/ <span id="page-count">0</span></span>
       </div>
-      <button id="next-page" title="Halaman Berikutnya">Next ▶</button>
-      <button id="zoom-out" title="Perkecil">−</button>
-      <button id="zoom-in" title="Perbesar">+</button>
+      <button id="next-page" type="button">Next ▶</button>
+      <button id="zoom-out" type="button">−</button>
+      <button id="zoom-in" type="button">+</button>
       <a id="download-btn" class="btn-download" download="pricelist-2027.pdf">Download</a>
     </div>
   </div>
 
-  <!-- Pesan Loading -->
-  <div id="loading">Memuat Pricelist 2027...</div>
-
-  <!-- Tempat Render Halaman PDF -->
+  <div id="loading" class="hidden">Memuat Pricelist 2027...</div>
   <div id="viewer-container">
     <canvas id="pdf-render"></canvas>
   </div>
 
   <script>
-    // Konfigurasi nama file PDF Anda di GitHub
+    // Ganti kode akses sederhana di bawah ini
+    const ACCESS_CODE = '2027OK';
+    const AUTH_KEY = 'pl_2027_simple_auth';
+
     const FILE_NAME = 'pricelist-2027.pdf';
-    
-    // Anti-cache: menambahkan timestamp agar browser selalu memuat versi terbaru saat Anda update file
     const url = `${FILE_NAME}?v=${new Date().getTime()}`;
     document.getElementById('download-btn').href = url;
 
-    // Worker PDF.js
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-    let pdfDoc = null,
-        pageNum = 1,
-        pageRendering = false,
-        pageNumPending = null,
-        scale = window.innerWidth < 768 ? 1.0 : 1.3; // Zoom awal otomatis menyesuaikan HP atau PC
+    let pdfDoc = null, pageNum = 1, pageRendering = false, pageNumPending = null;
+    let scale = window.innerWidth < 768 ? 1.0 : 1.3;
+    let viewerStarted = false, lastQuery = '', searchStartPage = 1;
 
-    const canvas = document.getElementById('pdf-render'),
-          ctx = canvas.getContext('2d'),
-          pageNumInput = document.getElementById('page-num-input'),
-          pageCountEl = document.getElementById('page-count'),
-          loadingEl = document.getElementById('loading'),
-          viewerContainer = document.getElementById('viewer-container');
+    const gateEl = document.getElementById('gate');
+    const canvas = document.getElementById('pdf-render');
+    const ctx = canvas.getContext('2d');
+    const pageNumInput = document.getElementById('page-num-input');
+    const pageCountEl = document.getElementById('page-count');
+    const loadingEl = document.getElementById('loading');
+    const viewerContainer = document.getElementById('viewer-container');
 
-    // Fungsi render halaman dengan ketajaman layar Retina/HD
+    function unlockGate() {
+      gateEl.classList.add('hidden');
+      if (viewerStarted) return;
+      viewerStarted = true;
+      loadingEl.classList.remove('hidden');
+
+      pdfjsLib.getDocument(url).promise.then(doc => {
+        pdfDoc = doc;
+        pageCountEl.textContent = pdfDoc.numPages;
+        pageNumInput.max = pdfDoc.numPages;
+        loadingEl.classList.add('hidden');
+        renderPage(pageNum);
+      }).catch(err => {
+        loadingEl.innerHTML = 'Gagal memuat <b>' + FILE_NAME + '</b>.';
+        console.error(err);
+      });
+    }
+
     function renderPage(num) {
       pageRendering = true;
       pdfDoc.getPage(num).then(page => {
         const outputScale = window.devicePixelRatio || 1;
-        const viewport = page.getViewport({ scale: scale });
-
+        const viewport = page.getViewport({ scale });
         canvas.width = Math.floor(viewport.width * outputScale);
         canvas.height = Math.floor(viewport.height * outputScale);
-        canvas.style.width = Math.floor(viewport.width) + "px";
-        canvas.style.height = Math.floor(viewport.height) + "px";
+        canvas.style.width = Math.floor(viewport.width) + 'px';
+        canvas.style.height = Math.floor(viewport.height) + 'px';
 
         const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
-
-        const renderContext = {
-          canvasContext: ctx,
-          transform: transform,
-          viewport: viewport
-        };
-
-        const renderTask = page.render(renderContext);
-        renderTask.promise.then(() => {
+        page.render({ canvasContext: ctx, transform, viewport }).promise.then(() => {
           pageRendering = false;
           if (pageNumPending !== null) {
             renderPage(pageNumPending);
@@ -224,97 +217,56 @@
     }
 
     function queueRenderPage(num) {
-      if (pageRendering) {
-        pageNumPending = num;
-      } else {
-        renderPage(num);
-      }
-      // Kembalikan posisi scroll ke atas saat pindah halaman
+      if (pageRendering) pageNumPending = num;
+      else renderPage(num);
       viewerContainer.scrollTop = 0;
     }
 
-    // Load file PDF
-    pdfjsLib.getDocument(url).promise.then(pdfDoc_ => {
-      pdfDoc = pdfDoc_;
-      pageCountEl.textContent = pdfDoc.numPages;
-      pageNumInput.max = pdfDoc.numPages;
-      loadingEl.classList.add('hidden');
-      renderPage(pageNum);
-    }).catch(err => {
-      loadingEl.innerHTML = 'Gagal memuat file PDF.<br>Pastikan file <b>' + FILE_NAME + '</b> sudah di-upload di folder yang sama.';
-      console.error(err);
-    });
+    async function searchPdf() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      if (!pdfDoc || !q) return;
+      if (q !== lastQuery) { lastQuery = q; searchStartPage = pageNum; }
 
-    // Event Tombol Navigasi
-    document.getElementById('prev-page').addEventListener('click', () => {
-      if (pageNum <= 1) return;
-      pageNum--;
-      queueRenderPage(pageNum);
-    });
+      for (let offset = 1; offset <= pdfDoc.numPages; offset++) {
+        const target = ((searchStartPage - 1 + offset) % pdfDoc.numPages) + 1;
+        const page = await pdfDoc.getPage(target);
+        const content = await page.getTextContent();
+        const text = content.items.map(i => i.str).join(' ').toLowerCase();
+        if (text.includes(q)) {
+          searchStartPage = target;
+          pageNum = target;
+          queueRenderPage(pageNum);
+          return;
+        }
+      }
+      alert('Kata kunci tidak ditemukan.');
+    }
 
-    document.getElementById('next-page').addEventListener('click', () => {
-      if (pageNum >= pdfDoc.numPages) return;
-      pageNum++;
-      queueRenderPage(pageNum);
-    });
-
-    // Lompat langsung ke nomor halaman
-    pageNumInput.addEventListener('change', () => {
-      let desiredPage = parseInt(pageNumInput.value);
-      if (desiredPage >= 1 && desiredPage <= pdfDoc.numPages) {
-        pageNum = desiredPage;
-        queueRenderPage(pageNum);
+    document.getElementById('gate-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('gate-pass').value;
+      if (input === ACCESS_CODE) {
+        sessionStorage.setItem(AUTH_KEY, '1');
+        document.getElementById('gate-err').textContent = '';
+        unlockGate();
       } else {
-        pageNumInput.value = pageNum;
+        document.getElementById('gate-err').textContent = 'Kode salah.';
       }
     });
 
-    // Event Zoom
-    document.getElementById('zoom-in').addEventListener('click', () => {
-      if (scale >= 3.0) return;
-      scale += 0.25;
-      queueRenderPage(pageNum);
+    if (sessionStorage.getItem(AUTH_KEY) === '1') unlockGate();
+
+    document.getElementById('search-btn').addEventListener('click', searchPdf);
+    document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter') searchPdf(); });
+    document.getElementById('prev-page').addEventListener('click', () => { if (pageNum > 1) { pageNum--; queueRenderPage(pageNum); } });
+    document.getElementById('next-page').addEventListener('click', () => { if (pageNum < pdfDoc.numPages) { pageNum++; queueRenderPage(pageNum); } });
+    pageNumInput.addEventListener('change', () => {
+      const v = parseInt(pageNumInput.value, 10);
+      if (v >= 1 && v <= pdfDoc.numPages) { pageNum = v; queueRenderPage(pageNum); }
+      else pageNumInput.value = pageNum;
     });
-
-    document.getElementById('zoom-out').addEventListener('click', () => {
-      if (scale <= 0.6) return;
-      scale -= 0.25;
-      queueRenderPage(pageNum);
-    });
-    let lastQuery = '';
-let searchStartPage = 1;
-
-async function searchPdf() {
-  const q = document.getElementById('search-input').value.trim().toLowerCase();
-  if (!pdfDoc || !q) return;
-
-  if (q !== lastQuery) {
-    lastQuery = q;
-    searchStartPage = pageNum;
-  }
-
-  const total = pdfDoc.numPages;
-  for (let offset = 1; offset <= total; offset++) {
-    const target = ((searchStartPage - 1 + offset) % total) + 1;
-    const page = await pdfDoc.getPage(target);
-    const content = await page.getTextContent();
-    const text = content.items.map(item => item.str).join(' ').toLowerCase();
-
-    if (text.includes(q)) {
-      searchStartPage = target;
-      pageNum = target;
-      queueRenderPage(pageNum);
-      return;
-    }
-  }
-  alert('Kata kunci tidak ditemukan.');
-}
-
-document.getElementById('search-btn').addEventListener('click', searchPdf);
-document.getElementById('search-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') searchPdf();
-});
-
+    document.getElementById('zoom-in').addEventListener('click', () => { if (scale < 3.0) { scale += 0.25; queueRenderPage(pageNum); } });
+    document.getElementById('zoom-out').addEventListener('click', () => { if (scale > 0.6) { scale -= 0.25; queueRenderPage(pageNum); } });
   </script>
 </body>
 </html>
