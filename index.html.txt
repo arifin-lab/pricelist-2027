@@ -139,7 +139,7 @@
 
   <!-- Toolbar Navigasi -->
   <div class="toolbar">
-    <div class="brand">pricelist-2027</div>
+    <div class="brand">pricelist-2027.pdf</div>
     <div class="controls">
       <button id="prev-page" title="Halaman Sebelumnya">◀ Prev</button>
       <div class="page-info">
@@ -149,7 +149,7 @@
       <button id="next-page" title="Halaman Berikutnya">Next ▶</button>
       <button id="zoom-out" title="Perkecil">−</button>
       <button id="zoom-in" title="Perbesar">+</button>
-      <a id="download-btn" class="btn-download" download="Pricelist-2027.pdf">Download</a>
+      <a id="download-btn" class="btn-download" download="pricelist-2027.pdf">Download</a>
     </div>
   </div>
 
