@@ -141,6 +141,9 @@
   <div class="toolbar">
     <div class="brand"> pricelist-2027.pdf </div>
     <div class="controls">
+      <input type="text" id="search-input" placeholder="Cari part/item..." style="width:140px;padding:6px;border-radius:4px;border:1px solid #555;background:#2c2f33;color:#fff;font-size:13px;">
+<button id="search-btn" type="button">Cari</button>
+
       <button id="prev-page" title="Halaman Sebelumnya">◀ Prev</button>
       <div class="page-info">
         <input type="number" id="page-num-input" min="1" value="1">
@@ -278,6 +281,40 @@
       scale -= 0.25;
       queueRenderPage(pageNum);
     });
+    let lastQuery = '';
+let searchStartPage = 1;
+
+async function searchPdf() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  if (!pdfDoc || !q) return;
+
+  if (q !== lastQuery) {
+    lastQuery = q;
+    searchStartPage = pageNum;
+  }
+
+  const total = pdfDoc.numPages;
+  for (let offset = 1; offset <= total; offset++) {
+    const target = ((searchStartPage - 1 + offset) % total) + 1;
+    const page = await pdfDoc.getPage(target);
+    const content = await page.getTextContent();
+    const text = content.items.map(item => item.str).join(' ').toLowerCase();
+
+    if (text.includes(q)) {
+      searchStartPage = target;
+      pageNum = target;
+      queueRenderPage(pageNum);
+      return;
+    }
+  }
+  alert('Kata kunci tidak ditemukan.');
+}
+
+document.getElementById('search-btn').addEventListener('click', searchPdf);
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchPdf();
+});
+
   </script>
 </body>
 </html>
